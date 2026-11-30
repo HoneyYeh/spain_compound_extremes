@@ -1,0 +1,17 @@
+# Raw and intermediate geospatial/climate data
+00_raw/*
+!00_raw/SHA256SUMS
+!00_raw/rocio_ibeb/
+00_raw/rocio_ibeb/*
+!00_raw/rocio_ibeb/rocio_ibeb_manifest.json
+01_processed/
+logs/
+05_manuscript/
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
