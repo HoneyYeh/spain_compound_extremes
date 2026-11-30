@@ -1,0 +1,25 @@
+# Conda environment for the mainland Spain compound dry-hot extremes analysis (1951-2025).
+name: spain_compound_extremes
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13.18
+  - numpy=2.5.3
+  - scipy=1.16.3
+  - pandas=3.0.5
+  - netcdf4=1.7.5.1
+  - geopandas=1.2.0
+  - shapely=2.2.0
+  - pyproj=3.8.0
+  - pyogrio=0.13.0
+  - statsmodels=0.15.0
+  - matplotlib=3.11.2
+  - pyyaml=6.0.3
+  - pillow=12.3.0
+  - tabulate=0.10.0
+  - pytest=9.1.1
+  - pip
+  - pip:
+      - pygam==0.12.0
+      - pymannkendall==1.4.3
+      - cmcrameri==1.8

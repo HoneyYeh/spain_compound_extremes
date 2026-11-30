@@ -1,0 +1,5 @@
+Dataset,Role,Variables,Grid,Period,Monthly r (P/Tx/Tn),KGE (P/Tx/Tn),HSS dry/hot/CDH-SPEI
+E-OBS v34.0e (ensemble mean),primary,"P, Tmax, Tmin (qq, hu, fg from 1980)",0.1° regular,1950-2025 (used),reference,reference,reference
+"AEMET ROCIO_IBEB (P v2, T v1)",cross-product validation,"P, Tmax, Tmin",0.05° rotated,1951-01-01 to 2022-12-31,0.92/0.95/0.90,0.82/0.96/0.93,0.70/0.73/0.67
+Iberia01 v1.0,cross-product validation,"P, Tmax, Tmin",0.1° (half-cell offset),1971-2015,0.93/0.87/0.79,0.80/0.95/0.90,0.65/0.60/0.57
+ECA&D non-blended AEMET stations: 67 matched; long-term anchors 27/30/30; trend-eligible 1951-2025 40/42/42 (P/Tx/Tn),station-to-grid consistency check (not independent),"P, Tmax, Tmin",station,1950-2025,0.98/1.00/0.99,n/a,-/-/0.90

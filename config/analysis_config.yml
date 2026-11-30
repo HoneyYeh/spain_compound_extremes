@@ -1,0 +1,131 @@
+# Central parameters for the mainland Spain compound dry-hot extremes pipeline.
+# Every script reads this file; nothing below is hard-coded elsewhere.
+
+project:
+  name: spain_compound_extremes
+  seed: 20261129
+
+paths:
+  raw: 00_raw
+  processed: 01_processed
+  outputs: 03_outputs
+  tables: 03_outputs/tables
+  figures: 03_outputs/figures
+  validation: 04_validation
+  logs: logs
+  eobs_dir: 00_raw/eobs_v34_iberia
+  eobs_elev: 00_raw/eobs_v34_iberia/elev_ens_0.1deg_reg_v34.0e.nc
+  rocio_dir: 00_raw/rocio_ibeb
+  iberia01_dir: 00_raw/iberia01
+  boundaries_zip: 00_raw/boundaries/demarcaciones-hidrograficas-phc-2022_27.zip
+  water_bodies_zip: 00_raw/boundaries/masas-agua-supp2022-27.zip   # MITECO surface water bodies PHC 2022-2027 (coastal waters)
+  stations_dir: 00_raw/stations
+
+eobs:
+  version: v34.0e
+  files:
+    rr: eobs_v34_rr_mean_iberia.nc
+    tx: eobs_v34_tx_mean_iberia.nc
+    tn: eobs_v34_tn_mean_iberia.nc
+    rr_spread: eobs_v34_rr_spread_iberia.nc
+    tx_spread: eobs_v34_tx_spread_iberia.nc
+    tn_spread: eobs_v34_tn_spread_iberia.nc
+    qq: eobs_v34_qq_mean_iberia.nc
+    fg: eobs_v34_fg_mean_iberia.nc
+    hu: eobs_v34_hu_mean_iberia.nc
+
+period:
+  start: 1950-01-01          # first day used (E-OBS starts 1950-01-01)
+  end: 2025-12-31            # last day used (E-OBS v34.0e runs to 2026-06-30)
+  index_start_year: 1951     # annual compound series start (SPI-6 needs the 1950 months)
+  pm_start: 1980-01-01       # Penman-Monteith cross-check (E-OBS wind from 1980)
+  pm_end: 2021-12-31         # E-OBS radiation (qq) has large gaps over Spain in 2022-2025
+  early: [1951, 1987]        # copula decomposition halves
+  late: [1988, 2025]
+  moving_window_years: 30
+  trend_periods:             # [start, end] for trend sensitivity
+    full: [1951, 2025]
+    modern: [1981, 2025]
+    recent: [1991, 2025]
+    pre2022: [1951, 2021]
+
+qc:
+  min_valid_daily_fraction: 0.99   # per cell and variable over the full period
+  max_missing_days_per_month: 3    # months with more missing days are set to NaN
+  require_no_empty_month: true
+
+domain:
+  # Mainland Spanish River Basin Districts (Demarcaciones Hidrograficas), PHC 2022-2027.
+  # Canary Islands, Ceuta and Melilla are excluded; the Balearic Islands are kept
+  # out of the primary domain and reported as an insular sub-unit only.
+  exclude_districts: [ES120, ES122, ES123, ES124, ES125, ES126, ES127, ES150, ES160, ES110]
+  balearic_district: ES110
+  equal_area_crs: EPSG:3035
+  elevation_bands_m: [500, 1000]
+  regimes:            # hydro-climatic regime clusters by district code (configurable)
+    Atlantic: [ES010, ES014, ES017, ES018]
+    Meseta: [ES020, ES030, ES040]
+    Ebro: [ES091]
+    Mediterranean: [ES050, ES060, ES063, ES064, ES070, ES080, ES100]
+
+pet:
+  primary: hargreaves_samani        # temperature-only form (Hargreaves and Samani, 1985)
+  sensitivity: [droogers_allen, penman_monteith]
+  albedo: 0.23
+  wind_height_m: 10                 # E-OBS fg is 10 m wind speed
+
+indices:
+  scales: [3, 6, 7]                 # SPI/SPEI accumulation in months (7 = Oct-Apr check)
+  spi_distribution: gamma_lmom      # gamma by unbiased PWM / L-moments, zero-inflated
+  spei_distribution: glo_lmom       # generalized logistic (3-p log-logistic) by unbiased PWM
+  zero_rule: center_of_mass         # Stagge et al. (2015)
+  calibration: [1950, 2025]
+  clip_probability: 1.0e-6
+
+compound:
+  warm_season: [4, 5, 6, 7, 8, 9]
+  season_sensitivity:
+    spring: [3, 4, 5, 6]
+    may_oct: [5, 6, 7, 8, 9, 10]
+  drought_threshold: -1.0           # SPI-3 / SPEI-3
+  drought_threshold_strict: -1.28
+  drought_percentile: 20            # percentile-based alternative
+  t_percentile: 80
+  t_percentile_strict: 90
+  precond_month: 4                  # April end of the winter-spring window
+  precond_threshold: -0.84
+  summer: [6, 7, 8]
+  tropical_night_c: 20.0
+  heat_daily_percentile: 90
+  heat_window_days: 5               # calendar-day percentile window (ETCCDI TX90p)
+  heatwave_min_days: 3
+  severity_d0: 1.0                  # drought threshold magnitude in S
+
+trends:
+  fdr_q: 0.05
+  zero_sen_fraction_for_ols: 0.25
+  smoother_edf: 4                   # penalised-spline smoother for non-linear detrending
+  gam_knots: 10
+  bootstrap_block_years: 5
+  bootstrap_n: 1000
+
+copula:
+  closure_tolerance: 1.0e-6
+
+validation:
+  common_grid: eobs_0.1deg
+  min_subcell_fraction: 0.5
+  min_stations: 30
+  station_start_max: 1951
+  station_end_min: 2025
+  # long-term anchor stations: record begins <= station_start_max, ends >= station_end_min,
+  # and >= station_min_completeness of the 1951-2025 months are valid (<= 10 % missing days)
+  station_min_completeness: 0.8
+  # trend-eligible stations (per trend window): >= this fraction of the Apr-Sep seasons
+  # have >= station_season_min_months valid months
+  station_trend_min_season_fraction: 0.8
+  station_season_min_months: 4
+
+figures:
+  dpi: 300
+  formats: [pdf, svg, png]
