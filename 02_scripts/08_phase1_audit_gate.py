@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Step 08: Automated pipeline verification and audit report.
+"""Step 08: Phase 1 -> Phase 2 audit gate.
 
-Re-computes or re-reads every quantity needed for the six automated
+Re-computes or re-reads every quantity needed for the six protocol
 assertions and writes 03_outputs/tables/PHASE1_AUDIT_REPORT.md. Exit code 0
-only when every assertion passes.
+only when every assertion passes; any failure blocks Phase 2.
 
   1. no NaN/Inf in masked mainland outputs (gridded files over domain cells,
      regional tables, metrics_master.json)
@@ -475,7 +475,7 @@ def section_diagnostics():
 def section_weight_change():
     """Headline metrics before and after the switch of the regional area
     weights from district polygons (land plus coastal waters) to district land
-    . The earlier values were saved, unchanged, in
+    (PI decision of 2026-11-30). The earlier values were saved, unchanged, in
     logs/reference_polygon_weights/ before the switch."""
     ref = C.path("logs/reference_polygon_weights")
     if not ref.exists():
@@ -553,7 +553,7 @@ def section_weight_change():
     (TAB / "area_weights_comparison.md").write_text(
         "**Headline metrics with district-polygon weights (previous) and district-land weights (current), "
         "mainland Spain unless stated.**\n\n" + md_table(df) + "\n", encoding="utf-8")
-    return ["## Area weights: district polygons vs district land", "",
+    return ["## Area weights: district polygons vs district land (PI decision, 2026-11-30)", "",
             "Regional means now weight every valid E-OBS cell by the land area of the district inside it (district "
             "polygon minus MITECO coastal water bodies); coastal water no longer counts and nothing is rescaled. "
             "Previous values: the same pipeline with district-polygon weights (saved in "
@@ -565,7 +565,7 @@ def section_deviations():
     span = json.loads(p.read_text())["rocio_span"] if p.exists() else {}
     sp = span.get("pr", {})
     ta = station_anchor()
-    return ["## Methodological notes and data scope", "",
+    return ["## Protocol deviations approved by the PI (2026-11-30)", "",
             "1. Python instead of R.",
             "2. A 7-month October-April accumulation (SPI-7/SPEI-7 at April) added to the 6-month November-April window.",
             f"3. Penman-Monteith cross-check restricted to {cfg['period']['pm_start'][:4]}-{cfg['period']['pm_end'][:4]}, "
@@ -598,7 +598,7 @@ def main():
              5: "Lag-0 anomaly correlation >> lag +/-1 in all station-to-grid consistency checks",
              6: "All main and SI figures rendered (PDF + SVG + PNG) and visually inspected"}
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    L = [f"# Pipeline audit report", "", f"status = {status}", "", f"Generated {now} by `02_scripts/08_phase1_audit_gate.py`.", "",
+    L = [f"# Phase 1 audit report", "", f"status = {status}", "", f"Generated {now} by `02_scripts/08_phase1_audit_gate.py`.", "",
          "| # | Assertion | Result |", "|---|---|---|"]
     for k in range(1, 7):
         L.append(f"| {k} | {names[k]} | {'PASS' if results[k][0] else 'FAIL'} |")

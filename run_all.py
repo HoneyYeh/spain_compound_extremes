@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Reproduce all tables, figures, and summary metrics from raw inputs in 00_raw/.
+"""Reproduce every Phase 1 table, figure and metric from 00_raw.
 
-    python3 run_all.py            # full pipeline, ends with automated verification
+    python3 run_all.py            # full pipeline, ends with the audit gate
     python3 run_all.py --from 04  # restart at a step (earlier outputs reused)
 
-Exit code is the audit gate's: 0 only when all assertions pass.
-Raw inputs can be verified against 00_raw/SHA256SUMS; see README.md for data sources.
+Exit code is the audit gate's: 0 only when PHASE1_AUDIT_REPORT.md says PASS.
+Raw inputs are verified against 00_raw/SHA256SUMS first; see README for how
+each raw file was obtained.
 """
 import importlib.metadata as md
 import json
@@ -19,8 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 S = ROOT / "02_scripts"
 PY = sys.executable
-
 STEPS = [
+    ("00", [S / "00_checksums.py"]),
+    ("00", [S / "00_assemble_transfers.py", ROOT / "00_raw" / "eobs_v34_transfer"]),
     ("tests", ["-m", "pytest", "-q", S / "tests"]),
     ("01", [S / "01_ingest_and_qc.py", "all"]),
     ("02", [S / "02_pet_spi_spei.py", "all"]),
@@ -29,28 +31,19 @@ STEPS = [
     ("05", [S / "05_copula_decomposition.py"]),
     ("05b", [S / "05b_pm_crosscheck.py"]),
     ("05c", [S / "05c_coupling_detrended.py"]),
+    ("05d", [S / "05d_pm_drivers.py"]),
     ("06", [S / "06_obs_validation.py", "all"]),
     ("06b", [S / "06b_benchmark_diagnostics.py"]),
     ("07", [S / "07_figures_and_tables.py"]),
     ("08", [S / "08_phase1_audit_gate.py"]),
 ]
-if (ROOT / "00_raw" / "eobs_v34_iberia").exists():
-    STEPS = [("00", [S / "00_checksums.py"])] + STEPS
-
-PKGS = [
-    "numpy", "scipy", "pandas", "netCDF4", "geopandas", "shapely", "pyproj",
-    "pyogrio", "statsmodels", "pygam", "pymannkendall", "matplotlib", "PyYAML",
-    "pillow", "tabulate", "cmcrameri", "pytest",
-]
+PKGS = ["numpy", "scipy", "pandas", "netCDF4", "geopandas", "shapely", "pyproj", "pyogrio", "statsmodels",
+        "pygam", "pymannkendall", "matplotlib", "PyYAML", "pillow", "tabulate", "cmcrameri", "pytest"]
 
 
 def session_info():
-    info = {
-        "time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "python": sys.version,
-        "platform": platform.platform(),
-        "packages": {},
-    }
+    info = {"time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "python": sys.version, "platform": platform.platform(), "packages": {}}
     for p in PKGS:
         try:
             info["packages"][p] = md.version(p)
@@ -74,12 +67,8 @@ def main():
         t0 = time.time()
         res = subprocess.run([PY, *map(str, args)], cwd=ROOT)
         dt = time.time() - t0
-        run["steps"].append({
-            "step": tag,
-            "args": [str(a) for a in args],
-            "seconds": round(dt, 1),
-            "returncode": res.returncode,
-        })
+        run["steps"].append({"step": tag, "args": [str(a) for a in args], "seconds": round(dt, 1),
+                             "returncode": res.returncode})
         print(f"[run_all] step {tag} finished in {dt:.0f} s (exit {res.returncode})", flush=True)
         if tag == "08":
             code = res.returncode

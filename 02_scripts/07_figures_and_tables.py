@@ -208,7 +208,8 @@ def load_tables():
          "vk": pd.read_csv(VAL / "validation_categorical.csv"),
          "vt": pd.read_csv(VAL / "validation_trends.csv"),
          "cdt": pd.read_csv(TAB / "coupling_detrended.csv"),
-         "cwt": pd.read_csv(TAB / "coupling_within_period_trends.csv")}
+         "cwt": pd.read_csv(TAB / "coupling_within_period_trends.csv"),
+         "pmd": pd.read_csv(TAB / "pm_drivers.csv")}
     for k, f in (("spread_ts", "eobs_spread_timeseries.csv"), ("spread_mc", "eobs_spread_trend_uncertainty.csv"),
                  ("stations", "station_matchups.csv")):
         p = VAL / f
@@ -1108,6 +1109,9 @@ def metrics_master(T):
                                for r in T["cdt"].to_dict(orient="records")]
     # step 05c: within-period linear trends (per decade) of T*, SPI-3 and SPEI-3 that the detrending removes
     M["coupling_within_period_trends"] = T["cwt"].to_dict(orient="records")
+    # step 05d: amplification gap under each PET on the complete Penman-Monteith cells, and PET-input trends
+    M["pm_drivers"] = [{k: (None if isinstance(v, float) and not np.isfinite(v) else v) for k, v in r.items()}
+                       for r in T["pmd"].to_dict(orient="records")]
     M["datasets"] = DATASET_FACTS
     M["literature"] = LITERATURE_VALUES
     M["method_periods"] = METHOD_PERIODS
@@ -1162,6 +1166,10 @@ LITERATURE_VALUES = {
     "manning2019_first_year": {"value": 1950, "ref": "manning2019", "text": "historical period start"},
     "manning2019_last_year": {"value": 2013, "ref": "manning2019", "text": "historical period end"},
     "hao2013_split_year": {"value": 1978, "ref": "hao2013", "text": "1978-2004 relative to 1951-1977"},
+    "lunel2024_t2m_reduction_c": {"value": 4.7, "ref": "lunel2024", "text": "irrigation reduces air temperature by 4.7 C at 2 m during the day over the irrigated region (Ebro basin; abstract, read 2026-11-30)"},
+    "lunel2024_height_m": {"value": 2, "ref": "lunel2024", "text": "height of the reported air temperature (2 m)"},
+    "sousa2019_event_year_1": {"value": 2018, "ref": "sousa2019", "text": "Iberian heatwave of early August 2018 (abstract)"},
+    "sousa2019_event_year_2": {"value": 2019, "ref": "sousa2019", "text": "Iberian heatwave of late June 2019 (abstract)"},
     "hao2013_first_year": {"value": 1951, "ref": "hao2013", "text": "1951-1977 reference half"},
     "hao2013_last_year": {"value": 2004, "ref": "hao2013", "text": "end of the second half"},
     "dmp_approval_year_first": {"value": 2007, "ref": "estrela2012", "text": "Spanish drought management plans approved in 2007"},
@@ -1300,6 +1308,9 @@ def derived_metrics(T, M):
     dc = {c_: M[c_]["copula.CDH-SPEI"]["dC"] for c_ in SHORT}
     out["n_districts_dC_negative"] = int(sum(v < 0 for v in dc.values()))
     out["district_names"] = SHORT
+    # official names for running text (abbreviated forms stay in tables and figure labels)
+    out["district_names_full"] = {**SHORT, "ES017": "Cantábrico Oriental", "ES018": "Cantábrico Occidental",
+                                  "ES060": "Cuencas Mediterráneas Andaluzas"}
     out["domain"]["land_area_km2"] = float(sum(x["land_polygon_km2"] for x in M["01_qc_report"]["masks"]["districts"]))
     out["spi_trend_as_pct_of_spei_trend"] = float(100 * f("cdh_spi")["slope_per_decade"] / f("cdh_spei")["slope_per_decade"])
     ser = T["series"]

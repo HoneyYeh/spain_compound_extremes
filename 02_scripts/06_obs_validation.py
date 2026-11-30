@@ -584,7 +584,7 @@ def stations(lat, lon, dom):
                         rec[f"{nm}_relaxed_slope_station_{s0}"], rec[f"{nm}_relaxed_slope_eobs_{s0}"] = sa_, sb_
         rows.append(rec)
     df = pd.DataFrame(rows)
-    # eligibility for the long-term anchor (target: >= 30 stations spanning 1951-2025)
+    # eligibility for the long-term anchor (protocol: >= 30 stations spanning 1951-2025)
     for k in ("pr", "tx", "tn"):
         c = df.get(f"{k}_completeness_1951_2025")
         if c is None:

@@ -1,4 +1,5 @@
-# Conda environment for the mainland Spain compound dry-hot extremes analysis (1951-2025).
+# Exact package versions used for the Phase 1 run (Python replaces the R stack
+# named in the protocol; see README "Deviations").
 name: spain_compound_extremes
 channels:
   - conda-forge

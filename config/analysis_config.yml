@@ -1,4 +1,4 @@
-# Central parameters for the mainland Spain compound dry-hot extremes pipeline.
+# Central parameters for the Phase 1 pipeline (Spain compound dry-hot extremes).
 # Every script reads this file; nothing below is hard-coded elsewhere.
 
 project:
@@ -62,7 +62,7 @@ domain:
   balearic_district: ES110
   equal_area_crs: EPSG:3035
   elevation_bands_m: [500, 1000]
-  regimes:            # hydro-climatic regime clusters by district code (configurable)
+  regimes:            # hydro-climatic regime clusters by district code (editable by the PI)
     Atlantic: [ES010, ES014, ES017, ES018]
     Meseta: [ES020, ES030, ES040]
     Ebro: [ES091]
